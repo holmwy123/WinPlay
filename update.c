@@ -15,6 +15,15 @@ static HANDLE g_ev;
 static volatile LONG g_enabled, g_manual, g_msgReady;
 static CRITICAL_SECTION g_cs;
 static wchar_t g_msgT[96], g_msgS[160];
+static wchar_t g_pendVer[32];
+static volatile LONG g_pend;
+#define CHECK_EVERY_MS (6u * 3600 * 1000)      /* the same rhythm as ArmPlay: at start-up, then every 6 hours while it is open */
+
+BOOL update_pending(wchar_t *ver, int cap) {
+    if (!g_pend) return FALSE;
+    if (ver && cap > 0) { EnterCriticalSection(&g_cs); wcsncpy(ver, g_pendVer, cap - 1); ver[cap - 1] = 0; LeaveCriticalSection(&g_cs); }
+    return TRUE;
+}
 
 static void say(const wchar_t *t, const wchar_t *s) {
     EnterCriticalSection(&g_cs);
@@ -138,6 +147,7 @@ static void check(BOOL manual) {
     }
     wchar_t wtag[64]; { int i = 0; const char *t = (tag[0] == 'v' || tag[0] == 'V') ? tag + 1 : tag; while (t[i] && i < 60) { wtag[i] = (wchar_t)(unsigned char)t[i]; i++; } wtag[i] = 0; }
 
+    EnterCriticalSection(&g_cs); wcsncpy(g_pendVer, wtag, 31); g_pendVer[31] = 0; LeaveCriticalSection(&g_cs); g_pend = 1;
     /* the WinPlay.exe attached to the release, and the SHA-256 GitHub recorded for it */
     char url[600] = "", digest[100] = "";
     const char *p = strstr(json, "\"assets\""); if (!p) p = json;
@@ -198,9 +208,9 @@ static DWORD WINAPI worker(LPVOID arg) {
     for (;;) {
         DWORD r = WaitForSingleObject(g_ev, wait);
         BOOL manual = InterlockedExchange(&g_manual, 0) != 0;
-        if (r == WAIT_TIMEOUT && !g_enabled) { wait = 6u * 3600 * 1000; continue; }
+        if (r == WAIT_TIMEOUT && !g_enabled) { wait = CHECK_EVERY_MS; continue; }
         check(manual);
-        wait = 12u * 3600 * 1000;
+        wait = CHECK_EVERY_MS;
     }
     return 0;
 }

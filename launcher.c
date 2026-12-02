@@ -1171,6 +1171,11 @@ static void draw_top_bar(float a) {
             SDL_SetTextureColorModFloat(gt, gc.r, gc.g, gc.b); SDL_SetTextureAlphaModFloat(gt, a);
             SDL_FRect d = { roundf(ccx - isz / 2.f), roundf(ccy - isz / 2.f), (float)isz, (float)isz }; SDL_RenderTexture(ren, gt, NULL, &d);
         }
+        if (plat_update_ready()) {      /* a new version of WinPlay is out: a yellow dot, like ArmPlay's */
+            float dr = 6.5f * S, dx = ccx + cs * 0.27f, dy = ccy - cs * 0.27f;
+            draw_shape(dx - dr - 2 * S, dy - dr - 2 * S, 2 * (dr + 2 * S), 2 * (dr + 2 * S), dr + 2 * S, 1, 0, 0x14141c, 0x14141c, a);
+            draw_shape(dx - dr, dy - dr, 2 * dr, 2 * dr, dr, 1, 0, 0xffc83d, 0xffc83d, a);
+        }
         cogRect = (SDL_FRect){ ccx - cs / 2 - 4 * S, ccy - cs / 2 - 4 * S, cs + 8 * S, cs + 8 * S };
         x -= cs + 12 * S;
     }
@@ -2009,7 +2014,9 @@ static void draw_settings_main(float p) {
         char lb2[96], ds2[160]; text_fit(lb2, sizeof lb2, lab, 25 * S, 1, textMax); text_fit(ds2, sizeof ds2, ds, 18 * S, 0, textMax);
         text_draw(lb2, 25 * S, 1, tx, y + (ds[0] ? 20 : 33) * S, 0, hexa(on ? 0xffffff : C_TEXT, p));
         if (ds[0]) text_draw(ds2, 18 * S, 0, tx, y + 54 * S, 0, hexa(C_SUB, 0.9f * p));
-        if (st->nopts == 0) { text_draw_ink_center("\xE2\x80\xBA", 34 * S, 1, right - 8 * S, mid, hexa(on ? 0xffffff : C_SUB, p)); continue; }
+        if (st->nopts == 0) {
+            if (!strncmp(st->label, "Update Ready", 12)) draw_shape(right - 58 * S, mid - 7 * S, 14 * S, 14 * S, 7 * S, 1, 0, 0xffc83d, 0xffc83d, p);
+            text_draw_ink_center("\xE2\x80\xBA", 34 * S, 1, right - 8 * S, mid, hexa(on ? 0xffffff : C_SUB, p)); continue; }
         /* value pill: < value > */
         const char *val = st->opts[st->value] ? st->opts[st->value] : "";
         char v2[64]; SDL_strlcpy(v2, val, sizeof v2);
@@ -2206,6 +2213,7 @@ static void draw_settings(float p) {
         text_draw_scaled(sets[i].label, 24 * S, 0, rx + 24 * S * sc, ty, sc, hexa(on ? 0xffffff : C_TEXT, p));
         RGBA vc = hexa(on ? 0xffffff : C_SUB, p);
         if (sets[i].nopts == 0) {
+            if (!strncmp(sets[i].label, "Update Ready", 12)) draw_shape(rx + rw - 66 * S * sc, ry + rh / 2 - 7 * S * sc, 14 * S * sc, 14 * S * sc, 7 * S * sc, 1, 0, 0xffc83d, 0xffc83d, p);
             text_draw_ink_center("\xE2\x80\xBA", 30 * S, 1, rx + rw - 30 * S * sc, ry + rh / 2, vc);
         } else {
             const char *val = sets[i].opts[sets[i].value];

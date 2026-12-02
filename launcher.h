@@ -62,6 +62,7 @@ int          plat_achievements(int game, LAch *out, int max, int *unlocked);   /
 /* play sessions, newest first (fps / temp / battery / ach are -1 when not known) */
 typedef struct { long long start; int minutes, fps, temp, battery, ach; char device[64]; } LSession;
 int          plat_sessions(int game, LSession *out, int max);
+bool         plat_update_ready(void);            /* a newer WinPlay is out: the yellow dot */
 /* accounts (0 Epic, 1 Xbox): 0 signed out, 1 code ready, 2 signed in, 3 error (name = message), 4 getting a code */
 int          plat_account(int which, char *name, int ncap, char *url, int ucap, char *code, int ccap);
 void         plat_account_signin(int which);

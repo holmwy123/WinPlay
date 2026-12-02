@@ -2845,6 +2845,7 @@ int plat_art_options(LArtOpt *out, int max, bool *done) { BOOL d = FALSE; int n 
 void plat_art_choose(int i) { art_choose(i); }
 void plat_resort(void) { library_resort(); }
 int plat_art_changed(unsigned *seq) { return art_changed(seq); }
+bool plat_update_ready(void) { return update_pending(NULL, 0) != FALSE; }
 int plat_settings(LSetting **out) {
     static const LSetting proto[] = {
         { "Mouse Mode on the Desktop",        { "Off", "On" }, 2, 0 },
@@ -2866,7 +2867,8 @@ int plat_settings(LSetting **out) {
         { "Controllers", { 0 }, 0, 0 },
         { "Sound Output", { 0 }, 0, 0 },
         { "Epic Games Account", { 0 }, 0, 0 },
-        { "Xbox Account", { 0 }, 0, 0 } };
+        { "Xbox Account", { 0 }, 0, 0 },
+        { "Check for Updates", { 0 }, 0, 0 } };
     g_nSets = (int)(sizeof proto / sizeof *proto);
     memcpy(g_sets, proto, sizeof proto);
     g_sets[0].value = g_mouseOn ? 1 : 0;
@@ -2878,6 +2880,8 @@ int plat_settings(LSetting **out) {
     g_sets[15].value = cfg.pauseBehindMenus ? 1 : 0;
     /* sound outputs: whatever's connected right now */
     sound_outputs_refresh();
+    { static char updLabel[64]; wchar_t uv[32];
+      if (update_pending(uv, 32)) { char u8[32]; WideCharToMultiByte(CP_UTF8, 0, uv, -1, u8, 32, NULL, NULL); snprintf(updLabel, sizeof updLabel, "Update Ready: %s", u8); g_sets[20].label = updLabel; } }
     g_sets[17].nopts = g_nOuts;
     for (int i = 0; i < g_nOuts && i < 24; i++) g_sets[17].opts[i] = g_outName[i];
     g_sets[17].value = g_outCur;
@@ -2907,6 +2911,7 @@ void plat_setting_set(int i, int v) {
     case 12: cfg.homeLayout = v; ini_write_num(L"Library", L"HomeLayout", (float)v); break;
     case 13: g_openAdvanced = TRUE; break;
     case 14: g_openSignin = TRUE; break;
+    case 20: update_check_now(); toast(L"Checking for Updates", NULL, C_A); break;
     case 16: case 18: case 19: break;                /* Controllers / accounts: the library opens their screens */
     case 17: if (sound_output_set(v)) { wchar_t w[96]; MultiByteToWideChar(CP_UTF8, 0, g_outName[v], -1, w, 96); toast(L"Sound Output", w, C_ACC2); } break;
     case 15: cfg.pauseBehindMenus = v; ini_write_num(L"InGame", L"PauseBehindMenus", (float)v); break;

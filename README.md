@@ -37,6 +37,10 @@ WinPlay isn't affiliated with or endorsed by Microsoft, Valve, Epic Games or Ste
 
 ## License
 
+Copyright (C) 2026 [holmwy123](https://github.com/holmwy123), the original creator of WinPlay.
+
 GPL-3.0: you can use, change and share it; anything you share that is built on it must also be open source under the GPL. See [LICENSE](LICENSE).
+
+**Credit required:** if you share WinPlay or a version built from it (a fork, a repo, a release), you must credit holmwy123 as the original creator, with a link to this repository, in your README or project page (and in the app's about/credits screen if it has one). This is an additional term under GPL-3.0 section 7(b); see [NOTICE](NOTICE).
 
 Third-party code keeps its own license: SDL3 (zlib) and stb (public domain / MIT).

@@ -1,5 +1,7 @@
 # WinPlay
 
+**[Download the latest release](https://github.com/holmwy123/winplay/releases/latest)** (unzip and run `WinPlay.exe`).
+
 A console-style launcher for Windows PCs, made to be used from the couch with a controller. It puts your Steam, Epic, Xbox and other PC games in one full-screen library with big art, and adds the bits a game console has that Windows doesn't.
 
 - **Library:** Steam, Epic and Xbox games (installed and owned), plus any program you add. Covers and backgrounds from Steam's CDN and SteamGridDB (free API key).
@@ -9,7 +11,7 @@ A console-style launcher for Windows PCs, made to be used from the couch with a 
 - **Achievements:** Steam (local), and Epic / Xbox after signing in.
 - **Sessions:** play time and per-session history (FPS, peak temperature, battery used, achievements).
 - **Controller sign-in (optional):** sign in to Windows with a button code on the lock screen.
-- Updates itself.
+- Easy updates: drop a new version next to it as `WinPlay.update.exe` and it switches over by itself when you're not playing.
 
 Written in C with [SDL3](https://www.libsdl.org/) and [stb](https://github.com/nothings/stb). It's one small `.exe` with no installer.
 

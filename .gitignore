@@ -1,0 +1,10 @@
+*.exe
+*.dll
+*.pdb
+*.lib
+*.zip
+third_party/sdl3w/
+third_party/*.tar.gz
+symbols/
+dist/
+__pycache__/

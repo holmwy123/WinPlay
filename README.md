@@ -40,6 +40,10 @@ Settings and caches stay in `%LOCALAPPDATA%\WinPlay`. Epic and Xbox sign-ins are
 
 The Epic sign-in uses the same public client IDs that Epic's own launcher uses (as do other open-source launchers such as Legendary and Heroic); no personal keys are included.
 
+## Support
+
+If you like WinPlay, you can support its development on [Ko-fi](https://ko-fi.com/holmwy). It is optional; the app never asks, and the link only sits in Settings.
+
 ## Not affiliated
 
 WinPlay isn't affiliated with or endorsed by Microsoft, Valve, Epic Games or SteamGridDB.

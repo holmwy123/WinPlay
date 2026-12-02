@@ -2695,7 +2695,7 @@ const char *plat_quick_app_name(void) {
 }
 
 /* ---- settings screen inside the game library ---- */
-static LSetting g_sets[24]; static int g_nSets; static BOOL g_openAdvanced, g_openSignin;
+static LSetting g_sets[24]; static int g_nSets; static BOOL g_openAdvanced, g_openSignin, g_openSupport;
 static int nearest(const float *v, int n, float x) { int b = 0; for (int i = 1; i < n; i++) if (fabsf(v[i] - x) < fabsf(v[b] - x)) b = i; return b; }
 static const float SPEEDS[] = { 1000, 1500, 2100, 2800 }, SCROLLS[] = { 0.6f, 1.0f, 1.6f }, HIDES[] = { 0, 3, 5, 10 }, HAPS[] = { 0, 0.6f, 1.0f, 1.6f };
 static BOOL startup_enabled(void);
@@ -2868,7 +2868,8 @@ int plat_settings(LSetting **out) {
         { "Sound Output", { 0 }, 0, 0 },
         { "Epic Games Account", { 0 }, 0, 0 },
         { "Xbox Account", { 0 }, 0, 0 },
-        { "Check for Updates", { 0 }, 0, 0 } };
+        { "Check for Updates", { 0 }, 0, 0 },
+        { "Support WinPlay on Ko-fi", { 0 }, 0, 0 } };
     g_nSets = (int)(sizeof proto / sizeof *proto);
     memcpy(g_sets, proto, sizeof proto);
     g_sets[0].value = g_mouseOn ? 1 : 0;
@@ -2911,6 +2912,7 @@ void plat_setting_set(int i, int v) {
     case 12: cfg.homeLayout = v; ini_write_num(L"Library", L"HomeLayout", (float)v); break;
     case 13: g_openAdvanced = TRUE; break;
     case 14: g_openSignin = TRUE; break;
+    case 21: g_openSupport = TRUE; break;                /* a row in Settings, nothing more: it never pops up by itself */
     case 20: update_check_now(); toast(L"Checking for Updates", NULL, C_A); break;
     case 16: case 18: case 19: break;                /* Controllers / accounts: the library opens their screens */
     case 17: if (sound_output_set(v)) { wchar_t w[96]; MultiByteToWideChar(CP_UTF8, 0, g_outName[v], -1, w, 96); toast(L"Sound Output", w, C_ACC2); } break;
@@ -3554,6 +3556,12 @@ static void launcher_tick(double t) {
     in.lx = g_xs.Gamepad.sThumbLX / 32767.f; in.ly = g_xs.Gamepad.sThumbLY / 32767.f;
     in.rx = g_xs.Gamepad.sThumbRX / 32767.f; in.ry = g_xs.Gamepad.sThumbRY / 32767.f;
     int act = launcher_frame(&in);
+    if (g_openSupport) {
+        g_openSupport = FALSE; launcher_hide(); g_resumeLauncher = FALSE;
+        ShellExecuteW(NULL, L"open", L"https://ko-fi.com/holmwy", NULL, NULL, SW_SHOWNORMAL);
+        toast(L"Thank You!", L"Opening ko-fi.com/holmwy in your browser", C_ACC2);
+        return;
+    }
     if (g_openAdvanced) {
         g_openAdvanced = FALSE; launcher_hide(); g_resumeLauncher = FALSE;
         ShellExecuteW(NULL, L"open", L"notepad.exe", g_iniPath, NULL, SW_SHOWNORMAL);

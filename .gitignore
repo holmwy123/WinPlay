@@ -8,3 +8,6 @@ third_party/*.tar.gz
 symbols/
 dist/
 __pycache__/
+setup/LICENSE.txt
+setup/NOTICE.txt
+setup/WinPlay.ico

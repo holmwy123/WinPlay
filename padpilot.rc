@@ -1,9 +1,10 @@
 #include <windows.h>
+#include "version.h"
 1 ICON "padpilot.ico"
 1 24 "padpilot.manifest"
 VS_VERSION_INFO VERSIONINFO
-FILEVERSION 1,0,0,0
-PRODUCTVERSION 1,0,0,0
+FILEVERSION WINPLAY_VER_MAJOR,WINPLAY_VER_MINOR,WINPLAY_VER_PATCH,0
+PRODUCTVERSION WINPLAY_VER_MAJOR,WINPLAY_VER_MINOR,WINPLAY_VER_PATCH,0
 FILEOS 0x40004
 FILETYPE 0x1
 BEGIN
@@ -13,8 +14,8 @@ BEGIN
     BEGIN
       VALUE "FileDescription", "WinPlay"
       VALUE "ProductName", "WinPlay"
-      VALUE "FileVersion", "1.0.0"
-      VALUE "ProductVersion", "1.0.0"
+      VALUE "FileVersion", WINPLAY_VERSION
+      VALUE "ProductVersion", WINPLAY_VERSION
       VALUE "OriginalFilename", "WinPlay.exe"
     END
   END

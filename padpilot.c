@@ -48,6 +48,8 @@
 #include "launcher.h"
 #include "library.h"
 #include "accounts.h"
+#include "update.h"
+#include "version.h"
 
 #define APP_NAME      L"WinPlay"    /* start-up entry / task name */
 static wchar_t g_appName[32] = L"WinPlay";   /* the name you see: WinPlay or Consolify (Settings > App Name) */
@@ -78,7 +80,7 @@ typedef struct {
     float speed, precision, deadzone, curve;
     int   leftStickMouse;
     float scrollSpeed; int scrollInvert;
-    int   mouseAtStartup, notifications, launcherAtStartup, runAsAdmin, pauseBehindMenus;
+    int   mouseAtStartup, notifications, launcherAtStartup, runAsAdmin, pauseBehindMenus, checkUpdates;
     float touchSpeed, hideAfter;
     int   autoKeyboard;
     int   homeLayout;
@@ -144,6 +146,9 @@ static const char *DEFAULT_INI =
 "AppName=WinPlay\r\n"
 "MouseModeAtStartup=1\r\n"
 "ShowNotifications=1\r\n"
+"; 1 = now and then look at WinPlay's GitHub releases and fetch a newer WinPlay.exe (checked against GitHub's SHA-256).\r\n"
+"; It switches in when you're not in a game. 0 = never go online for updates.\r\n"
+"CheckForUpdates=1\r\n"
 "\r\n"
 "[Games]\r\n"
 "; WinPlay steps aside while any of these are in front, so your games get the controller.\r\n"
@@ -237,6 +242,8 @@ static void load_config(void) {
     cfg.mouseAtStartup = (int)ini_float(L"General", L"MouseModeAtStartup", 1) != 0;
     cfg.notifications  = (int)ini_float(L"General", L"ShowNotifications", 1) != 0;
     add_missing_settings();
+    cfg.checkUpdates   = (int)ini_float(L"General", L"CheckForUpdates", 1) != 0;
+    update_set_enabled(cfg.checkUpdates);
     cfg.launcherAtStartup = (int)ini_float(L"Launcher", L"OpenAtStartup", 0) != 0;
     cfg.runAsAdmin = (int)ini_float(L"General", L"RunAsAdmin", 0) != 0;
     cfg.pauseBehindMenus = (int)ini_float(L"InGame", L"PauseBehindMenus", 1) != 0;
@@ -1292,7 +1299,7 @@ static void signin_open(void) {
     wchar_t exe[MAX_PATH]; GetModuleFileNameW(NULL, exe, MAX_PATH);
     ShellExecuteW(NULL, L"runas", exe, L"--signin-setup", NULL, SW_SHOWNORMAL);
 }
-enum { ID_MOUSE = 100, ID_PERF = 150, ID_SIGNIN = 151, ID_LIBRARY = 101, ID_KEYBOARD, ID_PINPAD, ID_STARTUP, ID_SETTINGS, ID_RELOAD, ID_HELP, ID_QUIT };
+enum { ID_MOUSE = 100, ID_PERF = 150, ID_SIGNIN = 151, ID_LIBRARY = 101, ID_KEYBOARD, ID_PINPAD, ID_STARTUP, ID_SETTINGS, ID_RELOAD, ID_UPDATE, ID_HELP, ID_QUIT };
 static const wchar_t *RUN_KEY = L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
 
 static void ini_write_num(const wchar_t *sec, const wchar_t *key, float v);
@@ -1460,6 +1467,7 @@ static void tray_menu(void) {
     AppendMenuW(m, MF_STRING | (startup_enabled() ? MF_CHECKED : 0), ID_STARTUP, L"Start with Windows");
     AppendMenuW(m, MF_STRING, ID_SETTINGS, L"Settings...");
     AppendMenuW(m, MF_STRING, ID_RELOAD, L"Reload Settings");
+    AppendMenuW(m, MF_STRING, ID_UPDATE, L"Check for Updates");
     AppendMenuW(m, MF_STRING, ID_HELP, L"Controls...");
     AppendMenuW(m, MF_SEPARATOR, 0, NULL);
     { wchar_t q[64]; swprintf(q, 64, L"Quit %ls", g_appName); AppendMenuW(m, MF_STRING, ID_QUIT, q); }
@@ -1480,6 +1488,7 @@ static void tray_menu(void) {
     case ID_STARTUP: startup_set(!startup_enabled()); break;
     case ID_SETTINGS: ShellExecuteW(NULL, L"open", L"notepad.exe", g_iniPath, NULL, SW_SHOWNORMAL); break;
     case ID_RELOAD: load_config(); toast(L"Settings Reloaded", NULL, C_A); break;
+    case ID_UPDATE: update_check_now(); toast(L"Checking for Updates", NULL, C_A); break;
     case ID_HELP: modal_begin(); MessageBoxW(NULL, HELP_TEXT, g_appName, MB_OK | MB_ICONINFORMATION | MB_SETFOREGROUND); modal_end(); break;
     case ID_QUIT: DestroyWindow(g_main); break;
     }
@@ -4873,6 +4882,7 @@ static void self_update_check(double t) {
     static double next;
     if (t < next) return;
     next = t + 2.0;
+    { wchar_t ut[96], us[160]; if (update_take_message(ut, 96, us, 160)) toast(ut, us[0] ? us : NULL, C_ACC2); }
     {   /* a new sign-in plug-in next to WinPlay: put it into Windows (if WinPlay runs as admin, else ask once) */
         static double startAt; static FILETIME seen; static BOOL asked;
         if (!startAt) startAt = t;
@@ -5325,6 +5335,7 @@ int WINAPI WinMain(HINSTANCE hi, HINSTANCE hp, LPSTR cmd, int show) {
     }
     BOOL firstRun = GetFileAttributesW(g_iniPath) == INVALID_FILE_ATTRIBUTES;
     load_config();
+    update_init(g_exePath, cfg.checkUpdates);
     if (cfg.autoKeyboard) windows_touch_kb(FALSE);
     if (cfg.runAsAdmin && !self_elevated() && !(cmd && strstr(cmd, "--stay"))) {
         /* Run as Administrator is on, but this copy was started without it: start the admin copy instead */
